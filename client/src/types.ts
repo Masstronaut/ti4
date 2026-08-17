@@ -171,7 +171,6 @@ export interface Technology {
   factionName?: string
   excludeAfter?: string
   requiresPok?: boolean
-  alias?: string
 }
 
 /**
@@ -185,14 +184,12 @@ export interface GalacticEvent {
 }
 
 /**
- * Faction card from CSV. Columns: name, faction ids, type, effect, version.
+ * Plot from CSV. Columns: name, faction ids, effect, version.
  * factionIds is parsed from e.g. "[firmament,obsidian]".
  */
-export interface FactionCard {
+export interface Plot {
   name: string
   factionIds: string[]
-  factionName?: string
-  cardType: string
   effect: string
   version: string
 }
@@ -215,10 +212,9 @@ export interface Unit {
   factionName?: string
   excludeAfter?: string
   requiresPok?: boolean
-  alias?: string
 }
 
-/** Combined item for search/display with searchText for Fuse. */
+/** Combined item for search/display with searchText for lookup indexes. */
 export type CardItem =
   | (ActionCard & { type: 'action'; searchText: string })
   | (StrategyCard & { type: 'strategy'; searchText: string })
@@ -233,5 +229,5 @@ export type CardItem =
   | (Breakthrough & { type: 'breakthrough'; searchText: string })
   | (Technology & { type: 'technology'; searchText: string })
   | (GalacticEvent & { type: 'galactic_event'; searchText: string })
-  | (FactionCard & { type: 'faction_card'; searchText: string })
+  | (Plot & { type: 'plot'; searchText: string })
   | (Unit & { type: 'unit'; searchText: string })

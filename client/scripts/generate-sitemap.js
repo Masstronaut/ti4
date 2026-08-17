@@ -10,21 +10,22 @@ import { dirname, join } from 'path'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const BASE_URL = 'https://ti4lookup.com'
 
-const CATEGORY_SLUGS = [
-  'action_cards',
+const COMPONENT_SLUGS = [
+  'strategy-cards',
+  'action-cards',
   'agendas',
-  'strategy_cards',
-  'public_objectives',
-  'secret_objectives',
-  'legendary_planets',
+  'public-objectives',
+  'secret-objectives',
+  'planets',
   'exploration',
   'relics',
-  'faction_abilities',
-  'faction_leaders',
-  'promissory_notes',
+  'faction-abilities',
+  'faction-leaders',
+  'promissory-notes',
   'breakthroughs',
   'technologies',
-  'galactic_events',
+  'galactic-events',
+  'plots',
   'units',
 ]
 
@@ -56,18 +57,16 @@ const urls = []
 
 // Home
 urls.push(urlEntry(`${BASE_URL}/`, 'weekly', '1.0'))
-
-// Search
 urls.push(urlEntry(`${BASE_URL}/search`, 'weekly', '0.9'))
 
-// Factions
-for (const id of getFactionIds()) {
-  urls.push(urlEntry(`${BASE_URL}/factions/${encodeURIComponent(id)}`, 'weekly', '0.8'))
+// Component routes
+for (const slug of COMPONENT_SLUGS) {
+  urls.push(urlEntry(`${BASE_URL}/components/${slug}`, 'weekly', '0.8'))
 }
 
-// Categories
-for (const slug of CATEGORY_SLUGS) {
-  urls.push(urlEntry(`${BASE_URL}/categories/${slug}`, 'weekly', '0.8'))
+// Faction filtered component routes
+for (const id of getFactionIds()) {
+  urls.push(urlEntry(`${BASE_URL}/components/faction-abilities?factionId=${encodeURIComponent(id)}`, 'weekly', '0.7'))
 }
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>

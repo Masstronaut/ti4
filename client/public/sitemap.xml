@@ -11,273 +11,278 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/arborec</loc>
+    <loc>https://ti4lookup.com/components/strategy-cards</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/barony</loc>
+    <loc>https://ti4lookup.com/components/action-cards</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/saar</loc>
+    <loc>https://ti4lookup.com/components/agendas</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/muaat</loc>
+    <loc>https://ti4lookup.com/components/public-objectives</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/hacan</loc>
+    <loc>https://ti4lookup.com/components/secret-objectives</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/sol</loc>
+    <loc>https://ti4lookup.com/components/planets</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/ghosts</loc>
+    <loc>https://ti4lookup.com/components/exploration</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/lizix</loc>
+    <loc>https://ti4lookup.com/components/relics</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/mentak</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/naalu</loc>
+    <loc>https://ti4lookup.com/components/faction-leaders</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/nekro</loc>
+    <loc>https://ti4lookup.com/components/promissory-notes</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/sardakk</loc>
+    <loc>https://ti4lookup.com/components/breakthroughs</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/jolnar</loc>
+    <loc>https://ti4lookup.com/components/technologies</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/winnu</loc>
+    <loc>https://ti4lookup.com/components/galactic-events</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/xxcha</loc>
+    <loc>https://ti4lookup.com/components/plots</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/yin</loc>
+    <loc>https://ti4lookup.com/components/units</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/yssaril</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=arborec</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/argent</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=barony</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/empyrean</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=saar</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/mahact</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=muaat</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/nra</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=hacan</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/nomad</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=sol</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/titans</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=ghosts</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/cabal</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=lizix</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/keleres</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=mentak</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/crimson</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=naalu</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/deepwrought</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=nekro</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/firmament</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=sardakk</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/obsidian</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=jolnar</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/bastion</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=winnu</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/lizards</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=xxcha</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/avarice</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=yin</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/janovet</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=yssaril</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/viroset</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=argent</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/Herald%20of%20Thorns%22</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=empyrean</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/aur</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=mahact</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/ruby</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=nra</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/saint</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=nomad</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/factions/lurch</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=titans</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/categories/action_cards</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=cabal</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/categories/agendas</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=keleres</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/categories/strategy_cards</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=crimson</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/categories/public_objectives</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=deepwrought</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/categories/secret_objectives</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=firmament</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/categories/legendary_planets</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=obsidian</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/categories/exploration</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=bastion</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/categories/relics</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=lizards</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/categories/faction_abilities</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=avarice</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/categories/faction_leaders</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=janovet</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/categories/promissory_notes</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=viroset</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/categories/breakthroughs</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=Herald%20of%20Thorns%22</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/categories/technologies</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=aur</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/categories/galactic_events</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=ruby</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ti4lookup.com/categories/units</loc>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=saint</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ti4lookup.com/components/faction-abilities?factionId=lurch</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>
