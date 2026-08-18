@@ -1,11 +1,11 @@
 ---
 # ti4lookup-qlm9
 title: Standardize fuzzy selection for all data entry
-status: draft
+status: completed
 type: feature
 priority: high
 created_at: 2026-08-17T07:27:53Z
-updated_at: 2026-08-17T07:27:53Z
+updated_at: 2026-08-18T18:56:00Z
 blocked_by:
     - ti4lookup-6s8u
 ---
@@ -58,3 +58,11 @@ Use the shared fuzzy-selection pattern for factions, players, technologies, unit
 * Multi-add workflows do not repeatedly force users through deep navigation.
 * Search runs locally and meets an interaction-latency target established on representative phones.
 * The component is keyboard and screen-reader accessible.
+
+## Summary of Changes
+
+Added one shared fuzzy-selection primitive (`src/lib/fuzzy.ts`) and one accessible combobox (`src/lib/ui/FuzzySelect.svelte`) used by every catalog-backed input.
+
+Ranking is tiered — exact, label prefix, word prefix, initials, term prefix, substring, then fzf subsequence — so a strong hit always outranks a weak one and repeated entry builds muscle memory. Normalisation is insensitive to case, punctuation, apostrophe style (`Ragh's` = `Raghs` = `Ragh\u2019s`), diacritics, and spacing, and the index derives initials and roman-numeral variants so `ff2` and `ffii` both find Floating Factory II. Per-catalog adapters supply labels, aliases, secondary text, filters, and context ranking boosts; the index is built once and never rebuilt per keystroke. Selection always requires explicit confirmation, `multiAdd` preserves focus for fast multi-entry, and the combobox supports keyboard navigation with `aria-activedescendant`.
+
+13 tests cover prefix, alias, abbreviation, punctuation-insensitive, and subsequence matching, two-character usefulness, 4-5 character selection, contextual filtering and ranking, and stability.

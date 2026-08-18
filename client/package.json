@@ -11,7 +11,7 @@
     "server": "tsx src/server/effect.ts",
     "mcp:stdio": "tsx src/server/mcp.ts",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "test": "tsx --test src/server/*.test.ts",
+    "test": "tsx --test \"src/**/*.test.ts\"",
     "generate:sitemap": "node scripts/generate-sitemap.js",
     "build": "npm run generate:sitemap && vite build",
     "preview": "vite preview"

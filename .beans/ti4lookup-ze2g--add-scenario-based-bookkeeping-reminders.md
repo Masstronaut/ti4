@@ -1,11 +1,11 @@
 ---
 # ti4lookup-ze2g
 title: Add scenario-based bookkeeping reminders
-status: draft
+status: completed
 type: feature
 priority: normal
 created_at: 2026-08-17T06:17:46Z
-updated_at: 2026-08-17T07:29:12Z
+updated_at: 2026-08-18T18:56:00Z
 blocked_by:
     - ti4lookup-6s8u
     - ti4lookup-fktd
@@ -425,3 +425,13 @@ The primary scenario launcher must explicitly support selecting what is happenin
 * Other lifecycle, action, combat, exploration, strategy-card, agenda, and status scenarios defined above.
 
 When another player is acting, event context should identify the active/participating players where known so effects whose ownership or trigger depends on “you,” “another player,” or combat participation are filtered correctly. The view should show components the local player owns that may trigger, be activated, or require a reminder in that context, including agents and technologies such as Dacxive Animators. It must remain useful when participant or board details are unknown by surfacing user-check conditions rather than requiring exhaustive input.
+
+## Summary of Changes
+
+Added `src/lib/game/events.ts`, `scenarios.ts`, `effectData.ts`, `reminders.ts` and the `/now` route. The rules are modelled precisely and the game state loosely, exactly as the spec requires.
+
+`events.ts` implements the full canonical event taxonomy. `scenarios.ts` maps it to 28 human scenarios and models who is acting, so effects gated on "you", "another player", or combat participation filter correctly — Captain Mendosa appears on another player's activation while Scavenge does not. `effectData.ts` holds 54 components and 69 effects with preserved rules text and source provenance, each condition declaring `automatic`, `userCheck` or `informational` evaluability so board-dependent requirements surface as a short check instead of demanding more data entry.
+
+`getReminders` returns Available Now, Owned but Unavailable, and You Could Acquire in that order, with timing as the most prominent field. State actions emit the existing session mutations, so use, exhaust, unlock and purge flow through the same event log and one-step undo. Turn and round resets are declared per effect rather than applied blanket. Pinned reminders and search across scenarios, components and timing descriptions are supported. Everything is deterministic and local.
+
+Clan of Saar coverage is complete: Scavenge, Nomadic, Chaos Mapping, Floating Factory I and II including the blockade warning, Captain Mendosa, Rowl Sarrig (whose 3-space-dock unlock counts space-area docks), Gurno Aggero, Scavenger Zeta, Son of Ragh, Ragh's Call and Deorbit Barrage.

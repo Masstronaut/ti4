@@ -1,11 +1,11 @@
 ---
 # ti4lookup-co62
 title: Add incremental semantic hex map
-status: draft
+status: completed
 type: feature
 priority: normal
 created_at: 2026-08-17T07:27:03Z
-updated_at: 2026-08-17T07:27:03Z
+updated_at: 2026-08-18T18:56:00Z
 blocked_by:
     - ti4lookup-fktd
 ---
@@ -76,3 +76,11 @@ Separate map geometry and semantic state from rendering so analytical features a
 * Map state persists through the canonical session model in `ti4lookup-fktd`.
 * Rendering remains decoupled from semantic geometry and query logic.
 * Representative full-map performance and battery behavior are validated before adopting a complex renderer.
+
+## Summary of Changes
+
+Added `src/lib/game/hex.ts` and `tiles.ts` plus the `/map` route, with geometry and semantics kept fully separate from rendering.
+
+`hex.ts` provides axial/cube conversion, true six-neighbour TI adjacency, distance, ring and spiral generation, flat-top pixel projection and inverse, standard three-ring board generation with Mecatol Rex centred, and wormhole-aware adjacency that returns an explicit `adjacent` / `notAdjacent` / `unknown` state. `tiles.ts` provides semantic queries over partial map state — completeness, planets by trait, resource and influence totals, technology specialties, legendary planets, wormholes, anomalies, home systems, frontier tokens, attachments, ownership, plastic, and structures — each returning a `KnownValue` with unknown reasons so a heat-map legend can be honest. Structure queries look in the space area as well as on planets, so Saar space docks are counted, and a separate planets-only query exists for objectives that genuinely require it.
+
+Rendering uses SVG — the least complex option meeting crispness, hit-testing, layering, accessibility and battery constraints, per the spec's guidance against GPU-heavy rendering for novelty. The route supports incremental tile entry from a single known tile, zoom, keyboard-accessible system selection, an in-place detail and edit surface, a completeness indicator, and plain/resources/influence/ownership/structures overlays where unrecorded values render blank rather than as zero.

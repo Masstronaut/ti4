@@ -1,11 +1,11 @@
 ---
 # ti4lookup-mti6
 title: Add semantic public objective tracker
-status: draft
+status: completed
 type: feature
 priority: normal
 created_at: 2026-08-17T07:27:29Z
-updated_at: 2026-08-17T07:27:29Z
+updated_at: 2026-08-18T18:56:00Z
 blocked_by:
     - ti4lookup-co62
 ---
@@ -88,3 +88,13 @@ Example: a technology-color objective lists each qualifying owned technology and
 * Manual scoring remains possible regardless of inferred eligibility.
 * Objective queries run locally and update immediately after related session edits.
 * Tests cover each objective with qualifying, nonqualifying, and incomplete-state fixtures.
+
+## Summary of Changes
+
+Added `src/lib/game/objectiveData.ts` and `objectives.ts` plus the `/objectives` route.
+
+All 40 public objectives (20 stage 1, 20 stage 2) have structured, validated requirement semantics rather than title or text matching, built from reusable predicates over technology colours and counts, unit upgrades, spend values, planets by trait/specialty/attachment/location/ownership, structures, ships, landmark adjacency, and distribution constraints. Original rules text, stage, points and version are preserved for provenance.
+
+Evaluation returns `satisfied`, `notSatisfied` or `unknown` together with evidence (the exact qualifying technologies, planets or systems), concise remaining requirements, the missing facts that prevent a conclusion, and the system keys a map overlay should highlight. Partial state is never read as absence, and `technologyKnowledge` is honoured. Recorded scoring stays authoritative and distinct from inferred current eligibility, and manual scoring works regardless of what can be derived. Geographic objectives use real hex adjacency and distance.
+
+Clan of Saar: space-area docks count for structure queries, planet-only structure objectives explicitly exclude them rather than miscrediting them, and Nomadic is applied from faction-ability data so home-planet control never gates scoring.

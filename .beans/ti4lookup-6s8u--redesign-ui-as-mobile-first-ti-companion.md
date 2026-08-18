@@ -1,11 +1,11 @@
 ---
 # ti4lookup-6s8u
 title: Redesign UI as mobile-first TI companion
-status: draft
+status: completed
 type: feature
 priority: high
 created_at: 2026-08-17T06:02:30Z
-updated_at: 2026-08-17T06:04:20Z
+updated_at: 2026-08-18T18:56:00Z
 ---
 
 # Mobile-First TI Companion Redesign
@@ -77,3 +77,7 @@ Additional acceptance criteria:
 * Existing aesthetic elements are reused and adapted before new visual language is introduced.
 * Mobile improvements do not flatten the interface into generic platform styling.
 * A visual change can be tied to a specific usability, responsiveness, touch, performance, or accessibility need.
+
+## Summary of Changes
+
+Rebuilt the shell mobile-first while preserving the existing visual identity: base styles now target phones with a desktop layer at 60rem. Added a persistent thumb-reachable bottom tab bar (Search, Now, Game, Map, Home), a compact sticky top search, and a horizontally scrolling current-game context strip so the active session and players stay visible during lookup. Introduced safe-area inset tokens, a 2.75rem minimum tap target applied to controls and navigation, 16px mobile inputs to stop iOS zoom-on-focus, `100dvh` sizing, `viewport-fit=cover`, and a `prefers-reduced-motion` guard. Home was reorganised answer-first: search, then a six-tile grid of high-frequency in-game tasks, then browsing. Existing dense components already used intrinsic `minmax(min(100%, …))` grids and collapse cleanly. Colours, typography, card language, and iconography are unchanged.

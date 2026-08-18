@@ -29,6 +29,8 @@ const COMPONENT_SLUGS = [
   'units',
 ]
 
+const COMPANION_ROUTES = ['/now', '/game', '/map', '/explore', '/objectives', '/combat']
+
 function escapeXml(str) {
   return str
     .replace(/&/g, '&amp;')
@@ -62,6 +64,16 @@ urls.push(urlEntry(`${BASE_URL}/search`, 'weekly', '0.9'))
 // Component routes
 for (const slug of COMPONENT_SLUGS) {
   urls.push(urlEntry(`${BASE_URL}/components/${slug}`, 'weekly', '0.8'))
+}
+
+// Companion routes
+for (const route of COMPANION_ROUTES) {
+  urls.push(urlEntry(`${BASE_URL}${route}`, 'weekly', '0.8'))
+}
+
+// Faction reference pages
+for (const id of getFactionIds()) {
+  urls.push(urlEntry(`${BASE_URL}/game/faction/${encodeURIComponent(id)}`, 'weekly', '0.8'))
 }
 
 // Faction filtered component routes

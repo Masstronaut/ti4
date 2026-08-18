@@ -74,6 +74,22 @@
   --control-height-sm: 1.875rem;
   --table-row-height: 2.5rem;
   --card-min: 16rem;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --tap-target: 2.75rem;
+  --tap-gap: var(--space-2);
+  --tabbar-height: 3.5rem;
+  --breakpoint-desktop: 60rem;
+}
+
+@media (max-width: 59.999rem) {
+  :root {
+    --control-height: var(--tap-target);
+    --control-height-sm: 2.25rem;
+    --card-min: 12rem;
+  }
 }
 
 * {
@@ -139,6 +155,15 @@ select {
   padding: 0 var(--space-3);
 }
 
+/* 16px keeps iOS Safari from zooming the viewport when an input takes focus. */
+@media (max-width: 59.999rem) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 input:focus,
 select:focus,
 button:focus-visible,
@@ -147,19 +172,26 @@ a:focus-visible {
   outline: none;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 .shell {
-  display: grid;
-  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-  min-height: 100vh;
+  display: block;
+  min-height: 100dvh;
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
 }
 
 .sidebar {
-  background: var(--color-bg-elevated);
-  border-right: var(--border-thin);
-  padding: var(--space-4);
-  position: sticky;
-  top: 0;
-  height: 100vh;
+  display: none;
 }
 
 .brand {
@@ -199,11 +231,13 @@ a:focus-visible {
 
 .nav-list a,
 .topbar__link {
+  align-items: center;
   border: var(--border-thin);
   border-radius: var(--radius-md);
   color: var(--color-text-muted);
+  display: inline-flex;
   font-size: var(--text-sm);
-  min-height: var(--control-height-sm);
+  min-height: var(--tap-target);
   padding: var(--space-2) var(--space-3);
 }
 
@@ -219,22 +253,23 @@ a:focus-visible {
 
 .topbar {
   align-items: center;
-  background: var(--color-bg);
+  background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+  backdrop-filter: blur(8px);
   border-bottom: var(--border-thin);
   display: flex;
   gap: var(--space-2);
   min-height: var(--topbar-height);
-  padding: var(--space-2) var(--layout-gutter);
+  padding: calc(var(--space-2) + var(--safe-top)) var(--layout-gutter) var(--space-2);
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 3;
 }
 
 .topbar__search {
   display: flex;
   flex: 1;
   gap: var(--space-2);
-  max-width: var(--detail-width);
+  min-width: 0;
 }
 
 .topbar__search input {
@@ -242,10 +277,95 @@ a:focus-visible {
   min-width: 0;
 }
 
+.topbar__link {
+  display: none;
+}
+
 .content {
   margin: 0 auto;
   max-width: var(--layout-max);
-  padding: var(--space-6) var(--layout-gutter) var(--space-12);
+  padding: var(--space-4) var(--layout-gutter) calc(var(--tabbar-height) + var(--safe-bottom) + var(--space-8));
+}
+
+/*
+ * Persistent bottom navigation. Thumb-reachable, one-handed, and always shows
+ * the current context so lookups never require a trip back to a menu.
+ */
+.tabbar {
+  background: color-mix(in srgb, var(--color-bg-elevated) 94%, transparent);
+  backdrop-filter: blur(10px);
+  border-top: var(--border-thin);
+  bottom: 0;
+  display: grid;
+  gap: 0;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  left: 0;
+  padding-bottom: var(--safe-bottom);
+  position: fixed;
+  right: 0;
+  z-index: 4;
+}
+
+.tabbar__item {
+  align-items: center;
+  color: var(--color-text-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: center;
+  min-height: var(--tabbar-height);
+  padding: var(--space-1);
+  text-align: center;
+}
+
+.tabbar__item[aria-current='page'] {
+  color: var(--color-primary);
+}
+
+.tabbar__glyph {
+  font-size: var(--text-lg);
+  line-height: 1;
+}
+
+.tabbar__label {
+  font-size: 0.6875rem;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
+}
+
+/* Current-context strip: keeps the active game visible during lookup. */
+.context-strip {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding: var(--space-2) 0;
+  scrollbar-width: none;
+}
+
+.context-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  align-items: center;
+  background: var(--color-bg-panel);
+  border: var(--border-thin);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: var(--text-sm);
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  padding: 0 var(--space-4);
+}
+
+.chip[aria-pressed='true'],
+.chip[aria-current='true'] {
+  border-color: var(--color-primary);
+  color: var(--color-text);
 }
 
 .panel {
@@ -264,7 +384,7 @@ a:focus-visible {
 }
 
 .page-title {
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
   line-height: var(--line-tight);
   margin: var(--space-2) 0;
 }
@@ -273,27 +393,55 @@ a:focus-visible {
   color: var(--color-text-muted);
 }
 
-@media (max-width: 860px) {
+.visually-hidden {
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (min-width: 60rem) {
   .shell {
-    display: block;
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   }
 
   .sidebar {
-    height: auto;
-    position: static;
-  }
-
-  .nav-list {
-    grid-template-columns: repeat(auto-fit, minmax(var(--card-min), 1fr));
-  }
-
-  .topbar {
-    align-items: stretch;
-    flex-wrap: wrap;
+    background: var(--color-bg-elevated);
+    border-right: var(--border-thin);
+    display: block;
+    height: 100dvh;
+    padding: var(--space-4);
+    position: sticky;
+    top: 0;
+    overflow-y: auto;
   }
 
   .topbar__search {
-    max-width: none;
-    width: 100%;
+    max-width: var(--detail-width);
+  }
+
+  .topbar__link {
+    display: inline-flex;
+  }
+
+  .tabbar {
+    display: none;
+  }
+
+  .content {
+    padding: var(--space-6) var(--layout-gutter) var(--space-12);
+  }
+
+  .page-title {
+    font-size: var(--text-2xl);
   }
 }

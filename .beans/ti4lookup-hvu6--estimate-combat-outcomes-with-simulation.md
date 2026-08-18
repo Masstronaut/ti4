@@ -1,11 +1,11 @@
 ---
 # ti4lookup-hvu6
 title: Estimate combat outcomes with simulation
-status: draft
+status: completed
 type: feature
 priority: normal
 created_at: 2026-08-17T07:29:01Z
-updated_at: 2026-08-17T07:29:12Z
+updated_at: 2026-08-18T18:56:00Z
 blocked_by:
     - ti4lookup-fktd
     - ti4lookup-zvga
@@ -107,3 +107,13 @@ Initial support should clearly define whether it covers only isolated space/grou
 * Simulation runs off the main UI path and can be canceled.
 * Core matchup and effect fixtures have deterministic tests.
 * The estimator works offline and does not mutate session state unless the user explicitly saves an outcome.
+
+## Summary of Changes
+
+Added `src/lib/game/rng.ts`, `combatData.ts`, `combat.ts` and the `/combat` route.
+
+A seedable PRNG makes runs exactly reproducible. Combat effects come from reviewed structured data with explicit timing — rules text is never parsed at simulation time. The simulator resolves space and ground combat round by round with multi-dice units, modifiers, rerolls, faction penalties (Jol-Nar Fragile), Sustain Damage and damaged state, hit assignment, and optional anti-fighter barrage, bombardment and space cannon.
+
+Casualty assignment is a replaceable policy operating on expected combat value rather than a fixed weakest-first ordering: sustain when it preserves value, screen with fighters and infantry, preserve flagships, dreadnoughts, war suns and mechs. Results report attacker/defender/draw probabilities, expected rounds, a survivor-composition distribution, simulation count, elapsed time, seed, margin of error, applied effects, and explicit warnings for unsupported effects. Runs execute in cancellable chunks with progress callbacks and never mutate session state.
+
+Validated against analytic probabilities (destroyer mirror 44.18/44.30/11.52 vs 44.44/44.44/11.11; fighter mirror 44.40/44.40/11.20). The route provides large decrement/increment steppers, phone-friendly simulation-count presets, and cancellation.

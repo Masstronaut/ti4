@@ -1,52 +1,82 @@
 <script lang="ts">
-  import { COMPONENT_TYPES, cardSummary, type ComponentTypeView } from '../lib/lookup'
-  import type { SearchableCard } from '../server/categories'
+  import { COMPONENT_TYPES, cardSummary } from '../lib/lookup'
+  import { sessionStore } from '../lib/session/store.svelte'
+  import type { PageData } from './$types'
 
-  let { data } = $props<{
-    data: {
-      spotlight: Array<{ type: ComponentTypeView; cards: SearchableCard[]; count: number }>
-    }
-  }>()
+  let { data }: { data: PageData } = $props()
+
+  /** High-frequency in-game tasks, each one tap from here. */
+  const TASKS = [
+    { href: '/now', glyph: '⏱', label: 'What now?', hint: 'Scenario reminders' },
+    { href: '/explore', glyph: '🜨', label: 'Explore', hint: 'Deck odds' },
+    { href: '/combat', glyph: '⚔', label: 'Combat', hint: 'Win estimate' },
+    { href: '/objectives', glyph: '★', label: 'Objectives', hint: 'Who qualifies' },
+    { href: '/map', glyph: '⬡', label: 'Map', hint: 'Systems & overlays' },
+    { href: '/game', glyph: '◆', label: 'Game', hint: 'Players & factions' },
+  ]
+
+  const activeGame = $derived(sessionStore.session)
 </script>
 
-<section class="hero">
-  <div>
-    <p class="eyebrow">Galactic archive online</p>
-    <h1 class="page-title">Twilight Imperium component lookup</h1>
-    <p class="hero__copy">
-      Search cards, factions, technologies, objectives, planets, and expansion-specific modules without leaving the command deck.
-    </p>
-  </div>
-  <form class="hero__search panel" action="/search" method="get">
-    <label for="home-q">Archive search</label>
-    <div class="hero__search-row">
-      <input id="home-q" name="q" type="search" placeholder="lightwave, warfare, hacan, relic..." />
-      <button type="submit">Scan</button>
+<section class="lead">
+  <form class="lead__search panel" action="/search" method="get" role="search">
+    <label class="visually-hidden" for="home-q">Search all components</label>
+    <div class="lead__row">
+      <input
+        id="home-q"
+        name="q"
+        type="search"
+        placeholder="lightwave, warfare, saar, relic…"
+        enterkeyhint="search"
+        autocapitalize="none"
+        autocorrect="off"
+      />
+      <button type="submit">Search</button>
     </div>
   </form>
 </section>
 
-<section class="type-grid" aria-label="Component types">
-  {#each COMPONENT_TYPES as type (type.slug)}
-    <a class="type-card panel" href={`/components/${type.slug}`}>
-      <span class="eyebrow">{type.shortLabel}</span>
-      <strong>{type.label}</strong>
-      <span>{type.description}</span>
+<section class="tasks" aria-label="During the game">
+  {#each TASKS as task (task.href)}
+    <a class="task panel" href={task.href}>
+      <span class="task__glyph" aria-hidden="true">{task.glyph}</span>
+      <strong>{task.label}</strong>
+      <span class="task__hint">{task.hint}</span>
     </a>
   {/each}
 </section>
 
-<section class="spotlight" aria-label="Current archive samples">
-  <div class="section-heading">
-    <p class="eyebrow">Visible records</p>
-    <h2>Fast lanes</h2>
+{#if !activeGame}
+  <section class="setup panel">
+    <p class="eyebrow">Optional</p>
+    <p class="muted">
+      Record a game to unlock faction-aware reminders, objective progress, and combat estimates. Lookup works
+      without it.
+    </p>
+    <a class="button" href="/game">Start a game</a>
+  </section>
+{/if}
+
+<section aria-label="Component types">
+  <h2 class="section-title">Browse components</h2>
+  <div class="type-grid">
+    {#each COMPONENT_TYPES as type (type.slug)}
+      <a class="type-card panel" href={`/components/${type.slug}`}>
+        <strong>{type.shortLabel}</strong>
+        <span class="type-card__desc">{type.label}</span>
+      </a>
+    {/each}
   </div>
+</section>
+
+<section class="spotlight" aria-label="Current archive samples">
+  <h2 class="section-title">Fast lanes</h2>
   <div class="spotlight__grid">
     {#each data.spotlight as group (group.type.slug)}
       <article class="panel sample">
         <header>
           <h3>{group.type.label}</h3>
-          <a href={`/components/${group.type.slug}`}>{group.count} records</a>
+          <a href={`/components/${group.type.slug}`}>{group.count}</a>
         </header>
         <ul>
           {#each group.cards as card (card.id)}
@@ -62,66 +92,91 @@
 </section>
 
 <style>
-  .hero {
-    align-items: end;
-    display: grid;
-    gap: var(--space-6);
-    grid-template-columns: minmax(0, 1fr) minmax(var(--card-min), var(--detail-width));
-    margin-bottom: var(--space-8);
+  .lead {
+    margin-bottom: var(--space-4);
   }
 
-  .hero__copy {
-    color: var(--color-text-muted);
-    font-size: var(--text-lg);
-    line-height: var(--line-loose);
-    margin: 0;
-    max-width: var(--detail-width);
+  .lead__search {
+    padding: var(--space-3);
   }
 
-  .hero__search {
-    display: grid;
-    gap: var(--space-3);
-    padding: var(--space-4);
-  }
-
-  .hero__search label {
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-    font-weight: var(--weight-semibold);
-  }
-
-  .hero__search-row {
+  .lead__row {
     display: flex;
     gap: var(--space-2);
   }
 
-  .hero__search-row input {
+  .lead__row input {
+    flex: 1;
     min-width: 0;
-    width: 100%;
   }
 
-  .type-grid,
-  .spotlight__grid {
+  .lead__row button {
+    flex: 0 0 auto;
+  }
+
+  .tasks {
     display: grid;
-    gap: var(--space-3);
-    grid-template-columns: repeat(auto-fit, minmax(var(--card-min), 1fr));
+    gap: var(--space-2);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: var(--space-6);
+  }
+
+  .task {
+    align-content: start;
+    display: grid;
+    gap: 2px;
+    min-height: var(--tap-target);
+    padding: var(--space-3);
+  }
+
+  .task__glyph {
+    font-size: var(--text-xl);
+    line-height: 1;
+  }
+
+  .task__hint {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+
+  .task:hover {
+    border-color: var(--color-primary);
+  }
+
+  .setup {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+    margin-bottom: var(--space-6);
+    padding: var(--space-4);
+  }
+
+  .setup p {
+    margin: 0;
+  }
+
+  .section-title {
+    font-size: var(--text-lg);
+    margin: 0 0 var(--space-3);
+  }
+
+  .type-grid {
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
   }
 
   .type-card {
     display: grid;
-    gap: var(--space-2);
-    min-height: var(--card-min);
-    padding: var(--space-4);
+    gap: 2px;
+    min-height: var(--tap-target);
+    padding: var(--space-3);
   }
 
-  .type-card strong {
-    font-size: var(--text-lg);
-  }
-
-  .type-card span:last-child,
+  .type-card__desc,
   .sample li span {
     color: var(--color-text-muted);
-    font-size: var(--text-sm);
+    font-size: var(--text-xs);
   }
 
   .type-card:hover {
@@ -133,13 +188,10 @@
     margin-top: var(--space-8);
   }
 
-  .section-heading {
-    margin-bottom: var(--space-4);
-  }
-
-  .section-heading h2 {
-    font-size: var(--text-xl);
-    margin: 0;
+  .spotlight__grid {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(var(--card-min), 1fr));
   }
 
   .sample {
@@ -149,8 +201,8 @@
   .sample header {
     align-items: center;
     display: flex;
-    justify-content: space-between;
     gap: var(--space-3);
+    justify-content: space-between;
     margin-bottom: var(--space-3);
   }
 
@@ -179,9 +231,9 @@
     padding-top: var(--space-3);
   }
 
-  @media (max-width: 860px) {
-    .hero {
-      grid-template-columns: 1fr;
+  @media (min-width: 45rem) {
+    .tasks {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 </style>
