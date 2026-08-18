@@ -1,11 +1,11 @@
 ---
 # ti4lookup-6tsj
 title: Planet exploration probability reference
-status: draft
+status: completed
 type: feature
 priority: normal
 created_at: 2026-08-17T05:58:58Z
-updated_at: 2026-08-17T06:15:16Z
+updated_at: 2026-08-18T18:56:00Z
 ---
 
 # Planet Exploration Probability Feature
@@ -367,3 +367,15 @@ Preserve the quick summary:
 * Psychoarchaeology affects strategic guidance for tech-skip outcomes without changing probability calculations.
 * The architecture can add future exploration-affecting factions and components without introducing faction-specific branching throughout the UI or probability engine.
 * Faction-aware detail never obscures the immediate mobile recommendation.
+
+## Summary of Changes
+
+Added `src/lib/game/explorationData.ts` and `exploration.ts` plus the `/explore` route.
+
+Deck composition is sourced from `exploration.csv` with semantic tags per card; Cultural, Hazardous and Industrial each total 20 and Frontier is modelled as a first-class fourth deck. The probability engine handles the normal draw and the Naaz-Rokha draw-two-choose-one case via `1 - C(N-K,2)/C(N,2)`, and reproduces the published figures: Cultural 45.0% to 71.1%, Hazardous 35.0% to 58.9%, Industrial 25.0% to 44.7%. It operates from either fresh-deck baselines or tracked remaining counts and reports which it used.
+
+Behaviour is component-driven rather than faction-conditional: modifiers and triggers attach to component ids with predicate `appliesTo`, and probability changes, extra exploration opportunities, and strategic guidance are separate concerns — so Psychoarchaeology changes guidance without changing odds. Distant Suns, Fabrication, Garv & Gunn, Dart & Tai, Pre-Fab, Terragenesis, Scanlink Drone Network, Dark Energy Tap, Crown of Emphidia and Saar's Scavenge are all covered.
+
+Fixed during integration: inherent setup components (faction abilities, always-unlocked agents, mechs, starting technologies) are now implied by `factionId` via `INHERENT_FACTION_COMPONENTS`. Previously a session that recorded only a faction produced no guidance at all, which silently disadvantaged every faction-aware case including NRA's Distant Suns and Saar's Scavenge.
+
+The route leads with the recommendation and headline odds, keeps composition behind "Deck details", and groups duplicated cards.

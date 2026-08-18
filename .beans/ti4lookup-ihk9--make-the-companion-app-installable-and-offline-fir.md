@@ -1,11 +1,11 @@
 ---
 # ti4lookup-ihk9
 title: Make the companion app installable and offline-first
-status: draft
+status: completed
 type: feature
 priority: high
 created_at: 2026-08-17T06:02:51Z
-updated_at: 2026-08-17T06:02:51Z
+updated_at: 2026-08-18T18:56:00Z
 blocked_by:
     - ti4lookup-6s8u
 ---
@@ -71,3 +71,9 @@ Turn the TI companion into a progressive web app that is easy to install on a ph
 * Coordinate app name, icons, theme, start route, and installation prompts with the mobile-first redesign in `ti4lookup-6s8u`.
 * Before implementation, confirm the production hosting adapter and research the current recommended SvelteKit PWA/service-worker integration.
 * Define which routes constitute the minimum offline app shell and whether all bundled images are precached or cached on first use.
+
+## Summary of Changes
+
+Added an installable, offline-first PWA. Generated a maskable icon set (192/512, plus 20% safe-zone maskable variants) locally from the existing favicon, added `manifest.webmanifest` with name, theme/background colours, standalone display, scope, start URL and app shortcuts, and wired manifest plus Apple meta into `app.html`.
+
+`src/service-worker.ts` uses cache strategies per resource type rather than caching indiscriminately: cache-first for immutable build output, stale-while-revalidate for CSVs and images, network-first with cache fallback for navigations, and an `/offline` fallback route. The install payload is deliberate — app shell and every reference CSV are precached, while the ~80 faction images are cached on first use. Caches are versioned and stale versions dropped on activate. A failed network request never evicts a working dataset. `src/lib/pwa.svelte.ts` surfaces offline, update-ready, and install-available state; `PwaBanner.svelte` presents it unobtrusively with a dismissible install hint and a SKIP_WAITING reload prompt.

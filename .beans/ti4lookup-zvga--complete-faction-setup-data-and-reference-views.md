@@ -1,11 +1,11 @@
 ---
 # ti4lookup-zvga
 title: Complete faction setup data and reference views
-status: draft
+status: completed
 type: feature
 priority: normal
 created_at: 2026-08-17T07:28:17Z
-updated_at: 2026-08-17T07:28:21Z
+updated_at: 2026-08-18T18:56:00Z
 blocked_by:
     - ti4lookup-qlm9
     - ti4lookup-fktd
@@ -68,3 +68,13 @@ Lead with compact summaries and progressively disclose full rules. Preserve the 
 * Any current-session faction is reachable in approximately two taps from primary game/map context.
 * Session views show both canonical starting facts and recorded current technology/state without conflating them.
 * Dataset schema/reference validation and representative faction snapshots are tested.
+
+## Summary of Changes
+
+Added `src/lib/game/factionSetup.ts`: a canonical setup dataset derived from `factions.csv` and resolved against the technology catalog, plus one consistent reference layout for every faction.
+
+Starting technologies resolve to full technology records rather than duplicated names or copied rules text, and every faction now resolves with zero unresolved technology names. Setup choices and exceptional rules are structural, not lossy free text: `fixed`, `choose` (with full records for each option), `none`, `special` (Keleres, Deepwrought, Obsidian), and `unspecified`. Starting fleets and home systems parse into structured counts and printed planet values.
+
+Unit rosters pair faction replacements with the correct upgrade tier and derive placement from the unit's own rules data, so the Clan of Saar's Floating Factory is correctly classified as a space-area mobile structure while other factions keep planet-bound space docks — with no faction special-casing. `buildFactionSessionView` keeps canonical starting facts distinct from recorded acquisitions and never reports a starting technology as missing when knowledge is partial.
+
+The `/game/faction/[id]` route renders the layout, and the layout context strip plus the `/game` player list make any current-session faction reachable in two taps. 14 tests cover parsing, catalog-wide validation, Saar, and the session view.

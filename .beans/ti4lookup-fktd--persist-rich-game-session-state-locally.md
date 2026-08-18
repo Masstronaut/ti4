@@ -1,11 +1,11 @@
 ---
 # ti4lookup-fktd
 title: Persist rich game session state locally
-status: draft
+status: completed
 type: feature
 priority: normal
 created_at: 2026-08-17T07:26:32Z
-updated_at: 2026-08-17T07:26:32Z
+updated_at: 2026-08-18T18:56:00Z
 blocked_by:
     - ti4lookup-ihk9
 ---
@@ -73,3 +73,13 @@ All state is partial by design. Unknown must be represented distinctly from zero
 * Schema migrations are tested against representative older sessions.
 * Downstream features can query one canonical session state.
 * Core persistence works entirely offline.
+
+## Summary of Changes
+
+Added the canonical persistent session model under `src/lib/session/`.
+
+`types.ts` makes the state partial by design: `undefined` always means unknown, never zero, none, or false. Tiles carry an explicit `known` / `unknown` / `empty` tri-state, and player technology carries `complete` / `partial` knowledge so downstream features cannot read absence as certainty. Structures live in `HexTile.spaceUnits` as well as on planets, which is what lets the Clan of Saar's Floating Factory occupy the space area.
+
+`schema.ts` handles creation, normalisation, and versioned forward migration (v1 to v2 implemented and tested); `mutations.ts` defines the single mutation vocabulary, applies immutably, and appends a timestamped event-log entry; `storage.ts` persists one key per session so writes are atomic, rebuilds the index after a torn write, and quarantines rather than deletes an unreadable payload so the most recent valid session survives; `store.svelte.ts` autosaves, exposes save status, and keeps a bounded snapshot stack for one-step undo. Export/import round-trips through portable JSON. Sessions reference catalog ids only and never copy rules text.
+
+18 tests cover partial state, incremental entry, space-area placement, persistence across restart, multiple sessions, corruption recovery, migration, and export/import.

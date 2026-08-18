@@ -1,0 +1,25 @@
+{
+  "name": "TI4 Lookup — Twilight Imperium companion",
+  "short_name": "TI4 Lookup",
+  "description": "Fast offline Twilight Imperium 4 companion: component lookup, faction reference, exploration odds, combat estimates, objectives, map, and bookkeeping reminders.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0b0f12",
+  "theme_color": "#0b0f12",
+  "categories": ["games", "utilities", "reference"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Search components", "short_name": "Search", "url": "/search" },
+    { "name": "What should I remember now?", "short_name": "Now", "url": "/now" },
+    { "name": "Exploration odds", "short_name": "Explore", "url": "/explore" }
+  ]
+}

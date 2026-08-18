@@ -1,5 +1,5 @@
 import { CATEGORY_IDS, CATEGORY_LABELS, filterByCategory, normalizeCategory, type CategoryId, type SearchableCard } from './categories'
-import { loadCatalog, type Catalog } from './catalog'
+import { loadCatalog, type Catalog, type Faction } from './catalog'
 import {
   DEFAULT_EXPANSIONS,
   EXPANSION_IDS,
@@ -19,6 +19,50 @@ export interface RequestFilters extends FilterOptions {
   query?: string
   limit?: number
   grouped?: boolean
+}
+
+export interface AppliedFilters {
+  expansions: string[]
+  includeRetired: boolean
+}
+
+export interface MetadataResult {
+  expansions: Array<{ id: string; version: string; selected: boolean }>
+  defaults: { expansions: readonly string[]; includeRetired: boolean }
+  categories: Array<{ id: CategoryId; label: string; count: number }>
+  cards: number
+  filters: AppliedFilters
+}
+
+export interface ListCardsResult {
+  count: number
+  cards: SearchableCard[]
+  grouped?: ReturnType<typeof groupCards>
+  filters: AppliedFilters & {
+    category?: CategoryId
+    factionId?: string
+    query?: string
+    limit?: number
+  }
+}
+
+export interface ListCategoriesResult {
+  categories: Array<{ id: CategoryId; label: string; count: number }>
+  filters: AppliedFilters
+}
+
+export interface ListFactionsResult {
+  factions: Faction[]
+  priorityFactions: Faction[]
+  filters: AppliedFilters
+}
+
+export interface GetFactionResult {
+  faction: Faction
+  count: number
+  cards: SearchableCard[]
+  grouped: ReturnType<typeof groupCards>
+  filters: AppliedFilters
 }
 
 export interface ApiContext {
@@ -59,7 +103,7 @@ export function visibleCards(context: ApiContext): SearchableCard[] {
   return filterVisibleCards(context.catalog.cards, context.filters)
 }
 
-export async function metadata(filters: FilterOptions = {}): Promise<Record<string, unknown>> {
+export async function metadata(filters: FilterOptions = {}): Promise<MetadataResult> {
   const context = await getApiContext(filters)
   const cards = visibleCards(context)
   return {
@@ -85,7 +129,7 @@ export async function metadata(filters: FilterOptions = {}): Promise<Record<stri
   }
 }
 
-export async function listCards(filters: RequestFilters = {}): Promise<Record<string, unknown>> {
+export async function listCards(filters: RequestFilters = {}): Promise<ListCardsResult> {
   const context = await getApiContext(filters)
   const cards = queryCards(visibleCards(context), {
     query: filters.query,
@@ -108,7 +152,7 @@ export async function listCards(filters: RequestFilters = {}): Promise<Record<st
   }
 }
 
-export async function listCategories(filters: FilterOptions = {}): Promise<Record<string, unknown>> {
+export async function listCategories(filters: FilterOptions = {}): Promise<ListCategoriesResult> {
   const context = await getApiContext(filters)
   const cards = visibleCards(context)
   return {
@@ -124,7 +168,7 @@ export async function listCategories(filters: FilterOptions = {}): Promise<Recor
   }
 }
 
-export async function listFactions(filters: FilterOptions = {}): Promise<Record<string, unknown>> {
+export async function listFactions(filters: FilterOptions = {}): Promise<ListFactionsResult> {
   const context = await getApiContext(filters)
   const factions = filterFactions(context.catalog.factions, context.filters)
   return {
@@ -136,7 +180,7 @@ export async function listFactions(filters: FilterOptions = {}): Promise<Record<
   }
 }
 
-export async function getFaction(factionId: string, filters: FilterOptions = {}): Promise<Record<string, unknown> | undefined> {
+export async function getFaction(factionId: string, filters: FilterOptions = {}): Promise<GetFactionResult | undefined> {
   const context = await getApiContext(filters)
   const faction = context.catalog.factions.find((item) => item.id === factionId)
   if (!faction) return undefined
