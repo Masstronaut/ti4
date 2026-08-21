@@ -12,6 +12,7 @@
     "mcp:stdio": "tsx src/server/mcp.ts",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "tsx --test \"src/**/*.test.ts\"",
+    "test:vitest": "vitest run",
     "generate:sitemap": "node scripts/generate-sitemap.js",
     "build": "npm run generate:sitemap && vite build",
     "preview": "vite preview"
@@ -30,8 +31,12 @@
   },
   "devDependencies": {
     "@types/papaparse": "^5.3.14",
+    "@vitest/browser": "^4.1.11",
+    "@vitest/browser-playwright": "^4.1.11",
+    "playwright": "^1.62.1",
     "svelte-check": "^4.4.8",
     "typescript": "^5.3.3",
-    "vite": "^7.3.1"
+    "vite": "^7.3.1",
+    "vitest": "^4.1.11"
   }
 }

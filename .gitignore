@@ -10,6 +10,10 @@ build/
 # Vite
 .vite/
 
+# Vitest browser mode artifacts
+__screenshots__/
+.vitest-attachments/
+
 # Environment
 .env
 .env.local
