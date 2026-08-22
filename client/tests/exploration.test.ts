@@ -507,7 +507,7 @@ describe('/explore page', () => {
     renderPage()
 
     expect(document.querySelector('h1')?.textContent).toBe('Exploration')
-    const chips = [...document.querySelectorAll('.traits button')].map((button) => button.textContent?.trim() ?? '')
+    const chips = Array.from(document.querySelectorAll('.traits button')).map((button) => button.textContent?.trim() ?? '')
     expect(chips).toEqual(['🔵 Cultural', '🔴 Hazardous', '🟢 Industrial', '⬦ Frontier'])
 
     const answer = document.querySelector('.answer')
@@ -515,7 +515,7 @@ describe('/explore page', () => {
     expect(answer?.textContent).toContain('Bring a mech')
     expect(answer?.textContent).toMatch(/35% relic fragment/)
 
-    const oddsRows = [...document.querySelectorAll('.odds tbody tr')].map((row) => row.textContent ?? '')
+    const oddsRows = Array.from(document.querySelectorAll('.odds tbody tr')).map((row) => row.textContent ?? '')
     expect(oddsRows.length).toBeGreaterThanOrEqual(3)
     expect(oddsRows).toEqual(
       expect.arrayContaining([expect.stringContaining('Relic Fragment'), expect.stringContaining('Mech/infantry payoff')]),
@@ -526,14 +526,14 @@ describe('/explore page', () => {
   test('switching to the frontier tab renders frontier odds without crashing', () => {
     renderPage()
 
-    const frontierChip = [...document.querySelectorAll('.traits button')].find((button) =>
+    const frontierChip = Array.from(document.querySelectorAll('.traits button')).find((button) =>
       button.textContent?.includes('Frontier'),
     )
     frontierChip?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     flushSync()
 
     expect(document.querySelector('.answer .eyebrow')?.textContent).toBe('Frontier')
-    const oddsRows = [...document.querySelectorAll('.odds tbody tr')].map((row) => row.textContent ?? '')
+    const oddsRows = Array.from(document.querySelectorAll('.odds tbody tr')).map((row) => row.textContent ?? '')
     expect(oddsRows.some((row) => row.includes('Unknown Relic Fragment'))).toBe(true)
   })
 })

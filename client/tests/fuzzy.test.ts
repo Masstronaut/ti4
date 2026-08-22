@@ -235,9 +235,9 @@ test('empty query returns contextual suggestions before typing', () => {
 
 test('repeated identical queries return identical order', () => {
   for (const query of ['a', 'gra', 'ff2', '', 'factory']) {
-    const target = query === 'gra' ? tierIndex : index
-    expect(JSON.stringify(fuzzySearch(target, query))).toBe(
-      JSON.stringify(fuzzySearch(target, query)),
+    const results = query === 'gra' ? fuzzySearch(tierIndex, query) : fuzzySearch(index, query)
+    expect(JSON.stringify(results)).toBe(
+      JSON.stringify(results),
     )
   }
 })

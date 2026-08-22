@@ -82,7 +82,7 @@ beforeEach(() => {
 
 test('bottom tab bar shows Search, Now, Game, Map, Home in order', () => {
   const target = renderTabBar('/')
-  const links = [...target.querySelectorAll('nav[aria-label="Primary"] a')]
+  const links = Array.from(target.querySelectorAll('nav[aria-label="Primary"] a'))
   expect(links.map((link) => link.getAttribute('href'))).toEqual([
     '/search',
     '/now',
@@ -106,7 +106,7 @@ test.each([
   ['/explore/deck', 'Game'],
 ])('owned prefix %s keeps the %s tab current', (pathname, label) => {
   const target = renderTabBar(pathname)
-  const currents = [...target.querySelectorAll('[aria-current="page"]')]
+  const currents = Array.from(target.querySelectorAll('[aria-current="page"]'))
   expect(currents).toHaveLength(1)
   expect(normalizedText(currents[0])).toContain(label)
 })
@@ -116,14 +116,14 @@ test.each([
   ['/components/units', 'Search'],
 ])('owned prefix %s keeps the %s tab current', (pathname, label) => {
   const target = renderTabBar(pathname)
-  const currents = [...target.querySelectorAll('[aria-current="page"]')]
+  const currents = Array.from(target.querySelectorAll('[aria-current="page"]'))
   expect(currents).toHaveLength(1)
   expect(normalizedText(currents[0])).toContain(label)
 })
 
 test('nested game paths like /game/faction/saar keep Game current without stealing Home', () => {
   const target = renderTabBar('/game/faction/saar')
-  const currents = [...target.querySelectorAll('[aria-current="page"]')]
+  const currents = Array.from(target.querySelectorAll('[aria-current="page"]'))
   expect(currents).toHaveLength(1)
   expect(normalizedText(currents[0])).toBe('◆ Game')
 })
@@ -131,7 +131,7 @@ test('nested game paths like /game/faction/saar keep Game current without steali
 test('Home is current only on the exact root route', () => {
   expect(normalizedText(renderTabBar('/').querySelector('[aria-current="page"]'))).toContain('Home')
   const target = renderTabBar('/now')
-  const homeLink = [...target.querySelectorAll('a')].find((link) =>
+  const homeLink = Array.from(target.querySelectorAll('a')).find((link) =>
     link.getAttribute('href')?.startsWith('/'),
   )
   expect(homeLink?.hasAttribute('aria-current')).toBe(false)

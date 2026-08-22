@@ -8,7 +8,6 @@ let instance: Record<string, unknown> | null = null
 function renderTabBar() {
   const target = document.createElement('div')
   document.body.appendChild(target)
-  // @ts-expect-error component typing without generated types
   instance = mount(TabBar, { target })
 }
 
@@ -20,7 +19,7 @@ beforeEach(() => {
 test('renders five tabs with labels and hrefs', () => {
   appStateUrl.current = new URL('http://localhost/')
   renderTabBar()
-  const links = [...document.querySelectorAll('a')]
+  const links = Array.from(document.querySelectorAll('a'))
   expect(links.length).toBe(5)
   expect(links.map((a) => a.textContent?.trim())).toContain('⌕ Search')
 })

@@ -130,7 +130,7 @@ test('board renders one kanban column per prerequisite count with each technolog
     onSelect: () => {},
   })
 
-  const columns = [...document.querySelectorAll('section.tech-column')]
+  const columns = Array.from(document.querySelectorAll('section.tech-column'))
   expect(columns.map((column) => column.getAttribute('aria-label'))).toEqual([
     '0 prerequisite technologies',
     '1 prerequisite technologies',
@@ -138,7 +138,7 @@ test('board renders one kanban column per prerequisite count with each technolog
     '3 prerequisite technologies',
   ])
 
-  const titles = [...document.querySelectorAll('.record-card__title')].map((el) => el.textContent?.trim())
+  const titles = Array.from(document.querySelectorAll('.record-card__title')).map((el) => el.textContent?.trim())
   expect(titles).toHaveLength(cards.length)
   expect(new Set(titles).size).toBe(cards.length)
   for (const card of cards) {
@@ -154,7 +154,7 @@ test('emphasis states are distinguishable in the DOM without relying on color al
   })
 
   const buttonFor = (name: string) =>
-    [...document.querySelectorAll('.record-card')].find((card) => card.textContent?.includes(name))?.querySelector('button')
+    Array.from(document.querySelectorAll('.record-card')).find((card) => card.textContent?.includes(name))?.querySelector('button')
 
   const selectedButton = buttonFor('Fleet Logistics')
   expect(selectedButton?.getAttribute('aria-pressed')).toBe('true')
@@ -188,7 +188,7 @@ test('kanban columns are top aligned after mount', () => {
   expect(columnsGrid).not.toBeNull()
   expect(getComputedStyle(columnsGrid as HTMLElement).alignItems).toBe('start')
 
-  const columns = [...wrapper.querySelectorAll<HTMLElement>('section.tech-column')]
+  const columns = Array.from(wrapper.querySelectorAll<HTMLElement>('section.tech-column'))
   expect(columns.length).toBeGreaterThan(1)
   const tops = columns.map((column) => column.offsetTop)
   expect(new Set(tops).size).toBe(1)
@@ -204,7 +204,7 @@ test('prerequisite icons render stacked vertically inside each card footer', () 
     onSelect: () => {},
   })
 
-  const prereqStacks = [...document.querySelectorAll<HTMLElement>('.record-card__prereqs')]
+  const prereqStacks = Array.from(document.querySelectorAll<HTMLElement>('.record-card__prereqs'))
   expect(prereqStacks.length).toBeGreaterThan(0)
 
   const byCardName = (stack: HTMLElement) =>
@@ -216,7 +216,7 @@ test('prerequisite icons render stacked vertically inside each card footer', () 
   expect(lightWave).toBeDefined()
 
   expect(gravityDrive?.querySelectorAll('img')).toHaveLength(1)
-  const lightWaveIcons = [...(lightWave?.querySelectorAll('img') ?? [])]
+  const lightWaveIcons = Array.from(lightWave?.querySelectorAll('img') ?? [])
   expect(lightWaveIcons.map((icon) => icon.getAttribute('alt'))).toEqual(['blue', 'blue', 'blue'])
 
   expect(getComputedStyle(lightWave as HTMLElement).display).toBe('grid')
@@ -272,7 +272,7 @@ test('FocusPanel mounts and shows focused card content with embedded technology 
   expect(panel?.querySelector('section[aria-label="Technology prerequisite board"]')).not.toBeNull()
   expect(panel?.textContent).toContain('Fleet Logistics effect')
 
-  const otherTechButton = [...panel?.querySelectorAll('.record-card button') ?? []].find((button) =>
+  const otherTechButton = Array.from(panel?.querySelectorAll('.record-card button') ?? []).find((button) =>
     button.textContent?.includes('Gravity Drive'),
   )
   otherTechButton?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
