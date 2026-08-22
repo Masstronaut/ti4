@@ -5,7 +5,7 @@ status: completed
 type: feature
 priority: high
 created_at: 2026-08-17T06:02:30Z
-updated_at: 2026-08-18T18:56:00Z
+updated_at: 2026-08-21T17:22:02Z
 ---
 
 # Mobile-First TI Companion Redesign
@@ -81,3 +81,25 @@ Additional acceptance criteria:
 ## Summary of Changes
 
 Rebuilt the shell mobile-first while preserving the existing visual identity: base styles now target phones with a desktop layer at 60rem. Added a persistent thumb-reachable bottom tab bar (Search, Now, Game, Map, Home), a compact sticky top search, and a horizontally scrolling current-game context strip so the active session and players stay visible during lookup. Introduced safe-area inset tokens, a 2.75rem minimum tap target applied to controls and navigation, 16px mobile inputs to stop iOS zoom-on-focus, `100dvh` sizing, `viewport-fit=cover`, and a `prefers-reduced-motion` guard. Home was reorganised answer-first: search, then a six-tile grid of high-frequency in-game tasks, then browsing. Existing dense components already used intrinsic `minmax(min(100%, …))` grids and collapse cleanly. Colours, typography, card language, and iconography are unchanged.
+
+## Automated test coverage (mobile-shell.test.ts)
+
+- [x] TabBar tabs, prefix ownership (Game: /objectives,/combat,/explore; Search: /components), nested paths
+- [x] Safe-area inset tokens in styles.css
+- [x] Tap-target >= 2.75rem rule for controls/navigation
+- [x] Mobile inputs 16px font-size (iOS zoom guard)
+- [x] viewport-fit=cover + 100dvh sizing
+- [x] prefers-reduced-motion guard
+- [x] Desktop layer breakpoint at 60rem
+- [x] Non-color current-tab indicator (aria-current + styling hook)
+- [x] Home answer-first DOM order
+
+## Mobile-shell test report (client/tests/mobile-shell.test.ts)
+
+Result: 18/18 pass via npx vitest run tests/mobile-shell.test.ts. No implementation fixes were needed — styles.css/app.html/TabBar/+page already satisfied every automatable criterion.
+
+Coverage: five tabs in order; prefix ownership (Game: /objectives, /combat, /explore incl. nested; Search: /components incl. nested); single-current invariant; Home exact-root match; safe-area tokens (all four edges); tap-target token >= 2.75rem applied to nav links, bottom bar (3.5rem), and mobile control heights; 16px input font-size inside max-width media; viewport meta with viewport-fit=cover; 100dvh shell; prefers-reduced-motion guard; 60rem desktop layer + token; aria-current as non-color indicator with the .tabbar__item[aria-current=page] styling hook; home DOM order search -> task grid -> browsing links with search as first input.
+
+Manual-only criteria (documented, not fake-tested): one-handed comfort/reachability, aesthetic recognizability, keyboard-open usability feel, perceived immediacy on real devices, phone-width visual review. These need human/device validation.
+
+Pre-existing failures elsewhere (not this bean scope, other agents WIP): tests/faction-setup.test.ts (5), tests/combat-sim.test.ts (10) in vitest; 18 svelte-check errors in catalog.ts/combat-sim/faction-setup/fuzzy test files. node:test suite: 130/130 pass.

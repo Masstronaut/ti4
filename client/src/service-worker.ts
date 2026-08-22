@@ -15,36 +15,49 @@ import { build, files, version } from '$service-worker'
 
 const sw = self as unknown as ServiceWorkerGlobalScope
 
-const SHELL_CACHE = `shell-${version}`
-const DATA_CACHE = `data-${version}`
-const MEDIA_CACHE = 'media-v1'
-const OFFLINE_URL = '/offline'
+export const SHELL_CACHE = `shell-${version}`
+export const DATA_CACHE = `data-${version}`
+export const MEDIA_CACHE = 'media-v1'
+export const OFFLINE_URL = '/offline'
 
-const PRECACHE_DATA = files.filter((file) => file.endsWith('.csv') || file === '/manifest.webmanifest')
-const PRECACHE_SHELL = [...build, '/', OFFLINE_URL, '/icons/icon-192.png']
+export function dataFilesToPrecache(allFiles: string[]): string[] {
+  return allFiles.filter((file) => file.endsWith('.csv') || file === '/manifest.webmanifest')
+}
 
-function isMedia(pathname: string): boolean {
+export const PRECACHE_DATA = dataFilesToPrecache(files)
+export const PRECACHE_SHELL = [...build, '/', OFFLINE_URL, '/icons/icon-192.png']
+
+export function isMedia(pathname: string): boolean {
   return /\.(png|jpg|jpeg|webp|avif|svg|gif|ico|woff2?)$/i.test(pathname)
 }
 
-async function precache(): Promise<void> {
+/** Cache.add is missing in Chromium, so fetch-and-put explicitly. */
+async function addTo(cache: Cache, url: string): Promise<void> {
+  try {
+    const response = await fetch(url)
+    if (response.ok) await cache.put(url, response)
+  } catch {
+    // Tolerate individual misses so one failure cannot abort the whole install.
+  }
+}
+
+export async function precache(): Promise<void> {
   const shell = await caches.open(SHELL_CACHE)
   const data = await caches.open(DATA_CACHE)
-  // Tolerate individual misses so one 404 cannot abort the whole install.
   await Promise.all([
-    ...PRECACHE_SHELL.map((url) => shell.add(url).catch(() => undefined)),
-    ...PRECACHE_DATA.map((url) => data.add(url).catch(() => undefined)),
+    ...PRECACHE_SHELL.map((url) => addTo(shell, url)),
+    ...PRECACHE_DATA.map((url) => addTo(data, url)),
   ])
 }
 
-async function dropStaleCaches(): Promise<void> {
+export async function dropStaleCaches(): Promise<void> {
   const keep = new Set([SHELL_CACHE, DATA_CACHE, MEDIA_CACHE])
   const keys = await caches.keys()
   await Promise.all(keys.filter((key) => !keep.has(key)).map((key) => caches.delete(key)))
 }
 
 /** Immutable build output: the URL changes when the content changes. */
-async function cacheFirst(request: Request, cacheName: string): Promise<Response> {
+export async function cacheFirst(request: Request, cacheName: string): Promise<Response> {
   const cache = await caches.open(cacheName)
   const cached = await cache.match(request)
   if (cached) return cached
@@ -57,7 +70,7 @@ async function cacheFirst(request: Request, cacheName: string): Promise<Response
  * Reference data and media: serve instantly, refresh quietly. A failed network
  * request must never evict a dataset that was previously working.
  */
-async function staleWhileRevalidate(request: Request, cacheName: string): Promise<Response> {
+export async function staleWhileRevalidate(request: Request, cacheName: string): Promise<Response> {
   const cache = await caches.open(cacheName)
   const cached = await cache.match(request)
   const network = fetch(request)
@@ -74,7 +87,7 @@ async function staleWhileRevalidate(request: Request, cacheName: string): Promis
 }
 
 /** Navigations prefer fresh HTML but always have an offline answer. */
-async function navigate(request: Request): Promise<Response> {
+export async function navigate(request: Request): Promise<Response> {
   try {
     const response = await fetch(request)
     if (response.ok) {
@@ -100,27 +113,40 @@ sw.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') sw.skipWaiting()
 })
 
+export type FetchStrategy =
+  | { kind: 'navigate' }
+  | { kind: 'cache-first'; cacheName: string }
+  | { kind: 'stale-while-revalidate'; cacheName: string }
+
+export function strategyFor(
+  method: string,
+  mode: string,
+  url: URL,
+  origin?: string,
+): FetchStrategy | undefined {
+  if (method !== 'GET') return undefined
+  if (origin !== undefined && url.origin !== origin) return undefined
+  if (mode === 'navigate') return { kind: 'navigate' }
+  if (build.includes(url.pathname)) return { kind: 'cache-first', cacheName: SHELL_CACHE }
+  if (url.pathname.endsWith('.csv') || url.pathname === '/manifest.webmanifest') {
+    return { kind: 'stale-while-revalidate', cacheName: DATA_CACHE }
+  }
+  if (isMedia(url.pathname)) return { kind: 'stale-while-revalidate', cacheName: MEDIA_CACHE }
+  return undefined
+}
+
 sw.addEventListener('fetch', (event) => {
   const request = event.request
-  if (request.method !== 'GET') return
-
   const url = new URL(request.url)
-  if (url.origin !== sw.location.origin) return
+  const strategy = strategyFor(request.method, request.mode, url, sw.location.origin)
+  if (!strategy) return
 
-  if (request.mode === 'navigate') {
+  if (strategy.kind === 'navigate') {
     event.respondWith(navigate(request))
-    return
-  }
-  if (build.includes(url.pathname)) {
-    event.respondWith(cacheFirst(request, SHELL_CACHE))
-    return
-  }
-  if (url.pathname.endsWith('.csv') || url.pathname === '/manifest.webmanifest') {
-    event.respondWith(staleWhileRevalidate(request, DATA_CACHE))
-    return
-  }
-  if (isMedia(url.pathname)) {
-    event.respondWith(staleWhileRevalidate(request, MEDIA_CACHE))
+  } else if (strategy.kind === 'cache-first') {
+    event.respondWith(cacheFirst(request, strategy.cacheName))
+  } else {
+    event.respondWith(staleWhileRevalidate(request, strategy.cacheName))
   }
 })
 

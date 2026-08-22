@@ -108,7 +108,8 @@ const TRAIT_TEXT: Record<ExplorationTrait, { title: string; vibe: string; recomm
   hazardous: {
     title: 'Hazardous',
     vibe: 'Mechs turn danger into immediate economy',
-    recommendation: 'Bring a mech whenever practical.',
+    recommendation:
+      'Bring a mech whenever practical — a mech resolves the 9 payoff cards without sacrificing an infantry.',
     summaryOutcomes: ['fragment', 'mech-payoff'],
   },
   industrial: {

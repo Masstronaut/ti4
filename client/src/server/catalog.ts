@@ -1,6 +1,3 @@
-import { readFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import Papa from 'papaparse'
 import type {
   ActionCard,
@@ -78,13 +75,9 @@ const CSV_FILES = {
 
 let catalogPromise: Promise<Catalog> | undefined
 
-function publicDir(): string {
-  const here = dirname(fileURLToPath(import.meta.url))
-  return process.env.TI4LOOKUP_DATA_DIR ?? join(here, '..', '..', 'public')
-}
+export type CatalogCsvTexts = { [K in keyof typeof CSV_FILES]: string }
 
-async function parseCsv<T>(file: string, mapRow: (row: Record<string, string>) => T): Promise<T[]> {
-  const text = await readFile(join(publicDir(), file), 'utf8')
+function parseCsvText<T>(text: string, file: string, mapRow: (row: Record<string, string>) => T): T[] {
   const parsed = Papa.parse<Record<string, string>>(text, {
     header: true,
     skipEmptyLines: true,
@@ -134,8 +127,8 @@ function withIds(cards: CardItem[]): SearchableCard[] {
   })
 }
 
-async function loadActionCards(): Promise<ActionCard[]> {
-  return parseCsv(CSV_FILES.action, (row) => ({
+function loadActionCards(text: string): ActionCard[] {
+  return parseCsvText(text, CSV_FILES.action, (row) => ({
     name: row.name ?? '',
     quantity: row.quantity ?? '',
     timing: row.timing ?? '',
@@ -145,8 +138,8 @@ async function loadActionCards(): Promise<ActionCard[]> {
   }))
 }
 
-async function loadStrategyCards(): Promise<StrategyCard[]> {
-  return parseCsv(CSV_FILES.strategy, (row) => ({
+function loadStrategyCards(text: string): StrategyCard[] {
+  return parseCsvText(text, CSV_FILES.strategy, (row) => ({
     name: row.name ?? '',
     initiative: row.initative ?? row.initiative ?? '',
     primary: row.primary ?? '',
@@ -157,8 +150,8 @@ async function loadStrategyCards(): Promise<StrategyCard[]> {
   }))
 }
 
-async function loadAgendas(): Promise<Agenda[]> {
-  return parseCsv(CSV_FILES.agenda, (row) => ({
+function loadAgendas(text: string): Agenda[] {
+  return parseCsvText(text, CSV_FILES.agenda, (row) => ({
     name: row.name ?? '',
     agendaType: row.type ?? '',
     elect: row.elect ?? '',
@@ -170,8 +163,8 @@ async function loadAgendas(): Promise<Agenda[]> {
   }))
 }
 
-async function loadObjectives(): Promise<{ public: PublicObjective[]; secret: SecretObjective[] }> {
-  const rows = await parseCsv(CSV_FILES.objectives, (row) => ({
+function loadObjectives(text: string): { public: PublicObjective[]; secret: SecretObjective[] } {
+  const rows = parseCsvText(text, CSV_FILES.objectives, (row) => ({
     name: row.name ?? '',
     condition: row.condition ?? '',
     points: row.points ?? '',
@@ -207,8 +200,8 @@ async function loadObjectives(): Promise<{ public: PublicObjective[]; secret: Se
   }
 }
 
-async function loadLegendaryPlanets(): Promise<LegendaryPlanet[]> {
-  return parseCsv(CSV_FILES.legendaryPlanets, (row) => ({
+function loadLegendaryPlanets(text: string): LegendaryPlanet[] {
+  return parseCsvText(text, CSV_FILES.legendaryPlanets, (row) => ({
     name: row.name ?? '',
     factionId: optional(row['faction id']),
     trait: row.trait ?? '',
@@ -223,8 +216,8 @@ async function loadLegendaryPlanets(): Promise<LegendaryPlanet[]> {
   }))
 }
 
-async function loadExploration(): Promise<Exploration[]> {
-  return parseCsv(CSV_FILES.exploration, (row) => ({
+function loadExploration(text: string): Exploration[] {
+  return parseCsvText(text, CSV_FILES.exploration, (row) => ({
     name: row.name ?? '',
     explorationType: row.type ?? '',
     quantity: row.quantity ?? '',
@@ -234,8 +227,8 @@ async function loadExploration(): Promise<Exploration[]> {
   }))
 }
 
-async function loadFactions(): Promise<Faction[]> {
-  return parseCsv(CSV_FILES.factions, (row) => {
+function loadFactions(text: string): Faction[] {
+  return parseCsvText(text, CSV_FILES.factions, (row) => {
     const commodities = Number.parseInt((row.commodities ?? '').trim(), 10)
     const priority = Number.parseInt((row.priority ?? '').trim(), 10)
     return {
@@ -248,11 +241,11 @@ async function loadFactions(): Promise<Faction[]> {
       commodities: Number.isNaN(commodities) ? undefined : commodities,
       priority: Number.isNaN(priority) ? undefined : priority,
     }
-  }).then((rows) => rows.filter((row) => row.id))
+  }).filter((row) => row.id)
 }
 
-async function loadFactionAbilities(): Promise<FactionAbility[]> {
-  return parseCsv(CSV_FILES.factionAbilities, (row) => ({
+function loadFactionAbilities(text: string): FactionAbility[] {
+  return parseCsvText(text, CSV_FILES.factionAbilities, (row) => ({
     factionId: (row['faction id'] ?? '').trim(),
     name: row.name ?? '',
     text: row.text ?? '',
@@ -263,8 +256,8 @@ async function loadFactionAbilities(): Promise<FactionAbility[]> {
   }))
 }
 
-async function loadFactionLeaders(): Promise<FactionLeader[]> {
-  return parseCsv(CSV_FILES.factionLeaders, (row) => ({
+function loadFactionLeaders(text: string): FactionLeader[] {
+  return parseCsvText(text, CSV_FILES.factionLeaders, (row) => ({
     factionId: (row['faction id'] ?? '').trim(),
     tribuniId: optional(row['tribuni id']),
     leaderType: row.type ?? '',
@@ -278,8 +271,8 @@ async function loadFactionLeaders(): Promise<FactionLeader[]> {
   }))
 }
 
-async function loadPromissoryNotes(): Promise<PromissoryNote[]> {
-  return parseCsv(CSV_FILES.promissoryNotes, (row) => ({
+function loadPromissoryNotes(text: string): PromissoryNote[] {
+  return parseCsvText(text, CSV_FILES.promissoryNotes, (row) => ({
     name: row.name ?? '',
     factionId: (row['faction id'] ?? '').trim(),
     effect: row.effect ?? '',
@@ -288,8 +281,8 @@ async function loadPromissoryNotes(): Promise<PromissoryNote[]> {
   }))
 }
 
-async function loadBreakthroughs(): Promise<Breakthrough[]> {
-  return parseCsv(CSV_FILES.breakthroughs, (row) => ({
+function loadBreakthroughs(text: string): Breakthrough[] {
+  return parseCsvText(text, CSV_FILES.breakthroughs, (row) => ({
     factionId: (row['faction id'] ?? '').trim(),
     name: row.name ?? '',
     synergy: row.synergy ?? '',
@@ -298,8 +291,8 @@ async function loadBreakthroughs(): Promise<Breakthrough[]> {
   }))
 }
 
-async function loadTechnologies(): Promise<Technology[]> {
-  return parseCsv(CSV_FILES.technologies, (row) => ({
+function loadTechnologies(text: string): Technology[] {
+  return parseCsvText(text, CSV_FILES.technologies, (row) => ({
     name: row.name ?? '',
     factionId: (row['faction id'] ?? '').trim(),
     techType: (row.type ?? '').trim(),
@@ -312,8 +305,8 @@ async function loadTechnologies(): Promise<Technology[]> {
   }))
 }
 
-async function loadGalacticEvents(): Promise<GalacticEvent[]> {
-  return parseCsv(CSV_FILES.galacticEvents, (row) => ({
+function loadGalacticEvents(text: string): GalacticEvent[] {
+  return parseCsvText(text, CSV_FILES.galacticEvents, (row) => ({
     name: row.name ?? '',
     effect: row.effect ?? '',
     version: row.version ?? '',
@@ -321,8 +314,8 @@ async function loadGalacticEvents(): Promise<GalacticEvent[]> {
   }))
 }
 
-async function loadPlots(): Promise<Plot[]> {
-  return parseCsv(CSV_FILES.plots, (row) => ({
+function loadPlots(text: string): Plot[] {
+  return parseCsvText(text, CSV_FILES.plots, (row) => ({
     name: row.name ?? '',
     factionIds: parseFactionIds(row['faction ids'] ?? ''),
     effect: row.effect ?? '',
@@ -330,8 +323,8 @@ async function loadPlots(): Promise<Plot[]> {
   }))
 }
 
-async function loadUnits(): Promise<Unit[]> {
-  return parseCsv(CSV_FILES.units, (row) => ({
+function loadUnits(text: string): Unit[] {
+  return parseCsvText(text, CSV_FILES.units, (row) => ({
     name: row.name ?? '',
     factionId: (row['faction id'] ?? '').trim(),
     unit: row.unit ?? '',
@@ -355,7 +348,7 @@ function createSearchText(values: Array<string | undefined>): string {
   return values.filter(Boolean).join(' ')
 }
 
-async function loadCatalogInner(): Promise<Catalog> {
+export function buildCatalogFromCsvTexts(texts: CatalogCsvTexts): Catalog {
   const [
     actionCards,
     strategyCards,
@@ -372,23 +365,23 @@ async function loadCatalogInner(): Promise<Catalog> {
     plots,
     units,
     factions,
-  ] = await Promise.all([
-    loadActionCards(),
-    loadStrategyCards(),
-    loadAgendas(),
-    loadObjectives(),
-    loadLegendaryPlanets(),
-    loadExploration(),
-    loadFactionAbilities(),
-    loadFactionLeaders(),
-    loadPromissoryNotes(),
-    loadBreakthroughs(),
-    loadTechnologies(),
-    loadGalacticEvents(),
-    loadPlots(),
-    loadUnits(),
-    loadFactions(),
-  ])
+  ] = [
+    loadActionCards(texts.action),
+    loadStrategyCards(texts.strategy),
+    loadAgendas(texts.agenda),
+    loadObjectives(texts.objectives),
+    loadLegendaryPlanets(texts.legendaryPlanets),
+    loadExploration(texts.exploration),
+    loadFactionAbilities(texts.factionAbilities),
+    loadFactionLeaders(texts.factionLeaders),
+    loadPromissoryNotes(texts.promissoryNotes),
+    loadBreakthroughs(texts.breakthroughs),
+    loadTechnologies(texts.technologies),
+    loadGalacticEvents(texts.galacticEvents),
+    loadPlots(texts.plots),
+    loadUnits(texts.units),
+    loadFactions(texts.factions),
+  ]
   const factionNames = new Map(factions.map((faction) => [faction.id, faction.name]))
 
   const cards: CardItem[] = [
@@ -534,6 +527,21 @@ async function loadCatalogInner(): Promise<Catalog> {
   ]
 
   return { cards: withIds(cards), factions, factionNames }
+}
+
+async function readCatalogCsvTexts(): Promise<CatalogCsvTexts> {
+  const { readFile } = await import('node:fs/promises')
+  const { dirname, join } = await import('node:path')
+  const { fileURLToPath } = await import('node:url')
+  const dataDir = process.env.TI4LOOKUP_DATA_DIR ?? join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'public')
+  const entries = await Promise.all(
+    Object.entries(CSV_FILES).map(async ([key, file]) => [key, await readFile(join(dataDir, file), 'utf8')] as const),
+  )
+  return Object.fromEntries(entries) as CatalogCsvTexts
+}
+
+async function loadCatalogInner(): Promise<Catalog> {
+  return buildCatalogFromCsvTexts(await readCatalogCsvTexts())
 }
 
 export function loadCatalog(): Promise<Catalog> {

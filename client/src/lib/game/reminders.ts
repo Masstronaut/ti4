@@ -143,15 +143,28 @@ function evaluate(session: GameSession, player: PlayerState | undefined, compone
   }
 }
 
+const UNLOCK_PREDICATE_KINDS = ['spaceDocksOnBoardAtLeast', 'scoredObjectivesAtLeast']
+
+function isUnlockPredicate(condition: Condition): boolean {
+  return Boolean(condition.predicate && UNLOCK_PREDICATE_KINDS.includes(condition.predicate.kind))
+}
+
+function unlockRequirementsMet(component: ComponentDefinition, instance: ComponentInstance | undefined, failed: Condition[]): boolean {
+  if ((instance?.unlockState ?? component.setup?.unlockState) !== 'locked') return false
+  const unlockConditions = component.effects.flatMap((componentEffect) => componentEffect.conditions).filter(isUnlockPredicate)
+  return unlockConditions.length > 0 && !failed.some(isUnlockPredicate)
+}
+
 function availabilityProblems(component: ComponentDefinition, effect: EffectDefinition, instance: ComponentInstance | undefined, failed: Condition[]): string[] {
   const problems: string[] = []
   if (instance?.purged) problems.push('Purged.')
   if ((instance?.unlockState ?? component.setup?.unlockState) === 'locked') problems.push(`Locked: ${component.acquisition?.requirement ?? 'unlock required'}`)
+  if (unlockRequirementsMet(component, instance, failed)) problems.push('Unlock requirements are met on the tracked board.')
   if (effect.usage?.kind === 'exhaust' && (instance?.readyState ?? component.setup?.readyState ?? 'ready') === 'exhausted') problems.push('Exhausted.')
   if (effect.usage?.kind === 'oncePerTurn' && instance?.usageState === 'usedThisTurn') problems.push('Used this turn.')
   if (effect.usage?.kind === 'oncePerRound' && instance?.usageState === 'usedThisRound') problems.push('Used this round.')
   if (effect.usage?.kind === 'oncePerGame' && instance?.usageState === 'usedThisGame') problems.push('Used this game.')
-  for (const condition of failed) problems.push(condition.description)
+  for (const condition of failed) if (!isUnlockPredicate(condition)) problems.push(condition.description)
   return problems
 }
 

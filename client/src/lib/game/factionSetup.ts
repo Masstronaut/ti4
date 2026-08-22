@@ -214,16 +214,12 @@ export function buildFactionSetup(faction: Faction, cards: SearchableCard[]): Fa
 
 /**
  * A space dock is normally placed on a planet, but the Clan of Saar's Floating
- * Factory is placed in the space area and moves like a ship. Placement is read
- * from the unit's own rules data so no faction is special-cased downstream.
+ * Factory is placed in the space area and moves like a ship. Classification
+ * reads only the unit card's own printed rules, never other printings or the
+ * upgrade tier, so no faction is special-cased downstream.
  */
-function placementOf(base: SearchableCard, upgrade: SearchableCard | undefined): FactionUnitProfile['placement'] {
-  const text = [
-    base.type === 'unit' ? base.textAbilities : '',
-    upgrade?.type === 'technology' ? upgrade.effect : '',
-  ]
-    .join(' ')
-    .toLowerCase()
+function placementOf(base: SearchableCard): FactionUnitProfile['placement'] {
+  const text = (base.type === 'unit' ? base.textAbilities : '').toLowerCase()
 
   if (text.includes('placed in the space area') || text.includes('placed in a space area')) return 'space'
   const unit = normalized(base.type === 'unit' ? base.unit : '')
@@ -232,13 +228,8 @@ function placementOf(base: SearchableCard, upgrade: SearchableCard | undefined):
   return 'space'
 }
 
-function movesLikeShip(base: SearchableCard, upgrade: SearchableCard | undefined): boolean {
-  const text = [
-    base.type === 'unit' ? base.textAbilities : '',
-    upgrade?.type === 'technology' ? upgrade.effect : '',
-  ]
-    .join(' ')
-    .toLowerCase()
+function movesLikeShip(base: SearchableCard): boolean {
+  const text = (base.type === 'unit' ? base.textAbilities : '').toLowerCase()
   return text.includes('move and retreat as if it were a ship')
 }
 
@@ -268,8 +259,8 @@ function unitProfiles(cards: SearchableCard[], factionId: string): FactionUnitPr
         unit,
         base,
         upgrade,
-        placement: placementOf(base, upgrade),
-        mobileStructure: isStructure(unit) && movesLikeShip(base, upgrade),
+        placement: placementOf(base),
+        mobileStructure: isStructure(unit) && movesLikeShip(base),
       }
     })
     .filter((profile): profile is FactionUnitProfile => Boolean(profile))
@@ -281,23 +272,50 @@ function belongsToFaction(card: SearchableCard, factionId: string): boolean {
   return card.type === 'plot' && card.factionIds.includes(factionId)
 }
 
+const VERSION_RANK: Record<string, number> = {
+  'base game': 0,
+  pok: 1,
+  'codex 1': 2,
+  'codex 2': 3,
+  'codex 3': 4,
+  'codex 4': 5,
+  'thunders edge': 6,
+  'twilights fall': 7,
+}
+
+/**
+ * One card per name: when a component is reprinted (e.g. a base-game ability
+ * errata'd in a later expansion), only the newest printing is listed.
+ */
+function latestPrintings(cards: SearchableCard[]): SearchableCard[] {
+  const rank = (card: SearchableCard): number => VERSION_RANK[card.version.trim().toLowerCase()] ?? -1
+  const latest = new Map<string, SearchableCard>()
+  for (const card of cards) {
+    const incumbent = latest.get(normalized(card.name))
+    if (!incumbent || rank(card) >= rank(incumbent)) latest.set(normalized(card.name), card)
+  }
+  return [...latest.values()]
+}
+
 function leaderOfType(leaders: SearchableCard[], type: string): SearchableCard | undefined {
   return leaders.find((card) => card.type === 'faction_leader' && normalized(card.leaderType) === type)
 }
 
 export function buildFactionReference(faction: Faction, cards: SearchableCard[]): FactionReference {
   const own = cards.filter((card) => belongsToFaction(card, faction.id))
-  const leaders = own.filter((card) => card.type === 'faction_leader')
+  const leaders = latestPrintings(own.filter((card) => card.type === 'faction_leader'))
   const factionUnits = own.filter((card) => card.type === 'unit')
   const byName = (a: SearchableCard, b: SearchableCard): number => a.name.localeCompare(b.name)
 
   return {
     setup: buildFactionSetup(faction, cards),
-    abilities: own.filter((card) => card.type === 'faction_ability').sort(byName),
-    factionTechnologies: own
-      .filter((card) => card.type === 'technology' && normalized(card.techType) !== 'unit upgrade')
-      .sort(byName),
-    unitUpgrades: own.filter((card) => card.type === 'technology' && normalized(card.techType) === 'unit upgrade').sort(byName),
+    abilities: latestPrintings(own.filter((card) => card.type === 'faction_ability')).sort(byName),
+    factionTechnologies: latestPrintings(
+      own.filter((card) => card.type === 'technology' && normalized(card.techType) !== 'unit upgrade'),
+    ).sort(byName),
+    unitUpgrades: latestPrintings(
+      own.filter((card) => card.type === 'technology' && normalized(card.techType) === 'unit upgrade'),
+    ).sort(byName),
     units: unitProfiles(cards, faction.id),
     flagship: factionUnits.find((card) => card.type === 'unit' && normalized(card.unit) === 'flagship'),
     mech: factionUnits.find((card) => card.type === 'unit' && normalized(card.unit) === 'mech'),
@@ -307,10 +325,10 @@ export function buildFactionReference(faction: Faction, cards: SearchableCard[])
     otherLeaders: leaders.filter(
       (card) => card.type === 'faction_leader' && !['agent', 'commander', 'hero'].includes(normalized(card.leaderType)),
     ),
-    breakthroughs: own.filter((card) => card.type === 'breakthrough').sort(byName),
-    promissoryNotes: own.filter((card) => card.type === 'promissory_note').sort(byName),
-    legendaryPlanets: own.filter((card) => card.type === 'legendary_planet').sort(byName),
-    plots: own.filter((card) => card.type === 'plot').sort(byName),
+    breakthroughs: latestPrintings(own.filter((card) => card.type === 'breakthrough')).sort(byName),
+    promissoryNotes: latestPrintings(own.filter((card) => card.type === 'promissory_note')).sort(byName),
+    legendaryPlanets: latestPrintings(own.filter((card) => card.type === 'legendary_planet')).sort(byName),
+    plots: latestPrintings(own.filter((card) => card.type === 'plot')).sort(byName),
   }
 }
 

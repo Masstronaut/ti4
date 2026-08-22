@@ -323,7 +323,7 @@ function evaluateEdgeUnits(session: GameSession, player: PlayerState, objective:
   return finishEvaluation(objective, player, completionStatus(matching.length, need, missingFacts), evidence, [missingCountText(need - matching.length, 'edge system with units')].filter(Boolean), missingFacts, uniqueSystemKeys(matching))
 }
 
-function evaluateNonFighterShips(session: GameSession, player: PlayerState, objective: PublicObjectiveDefinition): ObjectiveEvaluation {
+function evaluateNonFighterShips(session: GameSession, player: PlayerState, objective: PublicObjectiveDefinition, context: ObjectiveEvaluationContext): ObjectiveEvaluation {
   const need = requiredCount(objective.requirement)
   const systems = Object.values(session.map.tiles).filter((tile) => tile.knowledge === 'known')
   const counts = systems.map((tile) => ({
@@ -331,14 +331,16 @@ function evaluateNonFighterShips(session: GameSession, player: PlayerState, obje
     count: tile.spaceUnits.filter((unit) => unit.ownerId === player.id && nonFighterShipUnitKeys.has(unit.unitKey)).reduce((sum, unit) => sum + unit.count, 0),
   }))
   const best = counts.sort((a, b) => b.count - a.count)[0]
+  const missingFacts = unknownMapReasons(session, context)
   const evidence = best && best.count > 0 ? [{ kind: 'system' as const, id: tileKey(best.tile.position), label: `System ${tileKey(best.tile.position)}`, value: best.count, positionKey: tileKey(best.tile.position) }] : []
-  return finishEvaluation(objective, player, best && best.count >= need ? 'satisfied' : 'notSatisfied', evidence, [missingCountText(need - (best?.count ?? 0), 'non-fighter ship in one system')].filter(Boolean), [], best ? [tileKey(best.tile.position)] : [])
+  return finishEvaluation(objective, player, completionStatus(best?.count ?? 0, need, missingFacts), evidence, [missingCountText(need - (best?.count ?? 0), 'non-fighter ship in one system')].filter(Boolean), missingFacts, best && best.count > 0 ? [tileKey(best.tile.position)] : [])
 }
 
-function evaluateFlagshipOrWarSun(session: GameSession, player: PlayerState, objective: PublicObjectiveDefinition): ObjectiveEvaluation {
+function evaluateFlagshipOrWarSun(session: GameSession, player: PlayerState, objective: PublicObjectiveDefinition, context: ObjectiveEvaluationContext): ObjectiveEvaluation {
   const units = unitsForPlayer(session.map, player.id).units.filter(({ unit }) => unit.unitKey === 'flagship' || unit.unitKey === 'war sun')
   const evidence = units.map((entry) => ({ kind: 'unit' as const, id: entry.unit.id, label: entry.unit.unitKey, value: entry.count, positionKey: tileKey(entry.tile.position) }))
-  return finishEvaluation(objective, player, units.length ? 'satisfied' : 'notSatisfied', evidence, units.length ? [] : ['flagship or war sun on the game board'], [], uniqueSystemKeys(units.map((entry) => entry.tile)))
+  const missingFacts = units.length ? [] : unknownMapReasons(session, context)
+  return finishEvaluation(objective, player, units.length ? 'satisfied' : completionStatus(0, 1, missingFacts), evidence, units.length ? [] : ['flagship or war sun on the game board'], missingFacts, uniqueSystemKeys(units.map((entry) => entry.tile)))
 }
 
 function evaluateFlagshipOrWarSunAtLandmark(session: GameSession, player: PlayerState, objective: PublicObjectiveDefinition, context: ObjectiveEvaluationContext): ObjectiveEvaluation {
@@ -416,9 +418,9 @@ export function evaluatePublicObjective(session: GameSession, playerId: string, 
     case 'edgeSystemsWithUnits':
       return evaluateEdgeUnits(session, player, objective, context)
     case 'nonFighterShipsInSystem':
-      return evaluateNonFighterShips(session, player, objective)
+      return evaluateNonFighterShips(session, player, objective, context)
     case 'flagshipOrWarSun':
-      return evaluateFlagshipOrWarSun(session, player, objective)
+      return evaluateFlagshipOrWarSun(session, player, objective, context)
     case 'flagshipOrWarSunAtLandmark':
       return evaluateFlagshipOrWarSunAtLandmark(session, player, objective, context)
     case 'morePlanetsThanNeighbors':

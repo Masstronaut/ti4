@@ -1,10 +1,11 @@
-import { browser } from '$app/environment'
-
 /**
  * Client-side PWA status: offline state, install availability, and whether a
  * newer service worker is waiting. Kept unobtrusive by design — none of this
  * may block a lookup.
  */
+
+/** Same signal as `$app/environment`'s `browser`, without the virtual import. */
+const browser = typeof window !== 'undefined'
 
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>

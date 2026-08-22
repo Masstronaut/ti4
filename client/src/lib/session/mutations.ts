@@ -76,7 +76,13 @@ export interface MutationResult {
 const LOG_LIMIT = 200
 
 function clone<T>(value: T): T {
-  return typeof structuredClone === 'function' ? structuredClone(value) : (JSON.parse(JSON.stringify(value)) as T)
+  if (typeof structuredClone !== 'function') return JSON.parse(JSON.stringify(value)) as T
+  try {
+    return structuredClone(value)
+  } catch {
+    // Reactive proxies (e.g. a Svelte $state session) are not structurally clonable.
+    return JSON.parse(JSON.stringify(value)) as T
+  }
 }
 
 function findPlayer(session: GameSession, playerId: string): PlayerState | undefined {
