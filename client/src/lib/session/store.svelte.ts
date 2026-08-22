@@ -17,7 +17,7 @@ export type SaveStatus = 'idle' | 'saved' | 'error'
 
 class SessionStore {
   #repository: SessionRepository
-  #undoStack: GameSession[] = []
+  #undoStack = $state<GameSession[]>([])
 
   session = $state<GameSession | undefined>(undefined)
   sessions = $state<SessionIndexEntry[]>([])

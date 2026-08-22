@@ -144,6 +144,8 @@ function evaluate(session: GameSession, player: PlayerState | undefined, compone
 }
 
 const UNLOCK_PREDICATE_KINDS = ['spaceDocksOnBoardAtLeast', 'scoredObjectivesAtLeast']
+/** Already reported as Exhausted/Locked/Purged; never repeat them as condition prose. */
+const STATE_PREDICATE_KINDS = ['componentReady', 'componentUnlocked', 'componentNotPurged']
 
 function isUnlockPredicate(condition: Condition): boolean {
   return Boolean(condition.predicate && UNLOCK_PREDICATE_KINDS.includes(condition.predicate.kind))
@@ -164,7 +166,11 @@ function availabilityProblems(component: ComponentDefinition, effect: EffectDefi
   if (effect.usage?.kind === 'oncePerTurn' && instance?.usageState === 'usedThisTurn') problems.push('Used this turn.')
   if (effect.usage?.kind === 'oncePerRound' && instance?.usageState === 'usedThisRound') problems.push('Used this round.')
   if (effect.usage?.kind === 'oncePerGame' && instance?.usageState === 'usedThisGame') problems.push('Used this game.')
-  for (const condition of failed) if (!isUnlockPredicate(condition)) problems.push(condition.description)
+  for (const condition of failed) {
+    if (isUnlockPredicate(condition)) continue
+    if (condition.predicate && STATE_PREDICATE_KINDS.includes(condition.predicate.kind)) continue
+    problems.push(condition.description)
+  }
   return problems
 }
 
