@@ -1,10 +1,10 @@
 ---
 # ti4lookup-1r60
 title: Test coverage for semantic hex map (ti4lookup-co62)
-status: in-progress
+status: completed
 type: task
 created_at: 2026-08-21T19:39:48Z
-updated_at: 2026-08-21T19:39:48Z
+updated_at: 2026-08-22T03:20:00Z
 ---
 
 Write client/tests/hex-map.test.ts (Vitest browser mode) covering hex geometry, tiles.ts partial-map semantics, and map route rendering per spec ti4lookup-co62.
