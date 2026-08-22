@@ -159,7 +159,7 @@ export function getUnitProfile(unitKey: string, options: { factionId?: string, u
     profile.unitKey === normalizedUnit
     && !profile.factionId
     && Boolean(profile.upgraded) === Boolean(upgraded)
-  )) ?? unitProfiles.find((profile) => profile.unitKey === normalizedUnit && !profile.factionId && !profile.upgraded)
+  )) ?? unitProfiles.find((profile) => profile.unitKey === normalizedUnit && !profile.factionId)
 }
 
 export function supportedUnitKeysForMode(mode: CombatMode): UnitKey[] {

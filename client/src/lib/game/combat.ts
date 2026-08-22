@@ -29,6 +29,7 @@ export interface CombatSideInput {
   groundCombatModifier?: number
   rerollMisses?: boolean
   ignoreFragile?: boolean
+  assumptions?: readonly string[]
 }
 
 export interface CombatInput {
@@ -172,6 +173,14 @@ function livingValue(units: readonly CombatUnitState[]): number {
   return units.reduce((sum, unit) => sum + (unit.profile.cost ?? 0), 0)
 }
 
+const screenUnitKeys: readonly UnitKey[] = ['fighter', 'infantry', 'carrier']
+
+function preservesExpectedValue(sustainCandidate: CombatUnitState, destroyCandidate: CombatUnitState | undefined, side: CombatSideState): boolean {
+  if (!destroyCandidate || sustainCandidate.id === destroyCandidate.id) return true
+  return expectedHits(sustainCandidate.profile, side.combatModifier) >= expectedHits(destroyCandidate.profile, side.combatModifier)
+    || sustainCandidate.profile.preservePriority >= destroyCandidate.profile.preservePriority
+}
+
 export const defaultCasualtyPolicy: CasualtyPolicy = {
   chooseCasualties(side, hits, context) {
     const decisions: number[] = []
@@ -180,26 +189,36 @@ export const defaultCasualtyPolicy: CasualtyPolicy = {
       const eligible = side.units.filter((unit) => isHitEligible(unit, context.mode))
       if (eligible.length === 0) break
 
-      const sustainCandidate = eligible
-        .filter((unit) => unit.profile.sustain && !unit.damaged)
+      const fresh = eligible.filter((unit) => !unit.damaged)
+      const byValue = fresh.slice().sort((a, b) => unitSortValue(a, side) - unitSortValue(b, side))
+      const damaged = eligible.find((unit) => unit.damaged)
+      const screen = byValue.find((unit) => screenUnitKeys.includes(unit.key))
+      const cheapest = byValue[0]
+      const sustainCandidate = fresh
+        .filter((unit) => unit.profile.sustain)
         .sort((a, b) => unitSortValue(b, side) - unitSortValue(a, side))[0]
 
-      const destroyCandidate = eligible
-        .slice()
-        .sort((a, b) => unitSortValue(a, side) - unitSortValue(b, side))[0]
-
-      if (sustainCandidate && destroyCandidate) {
-        const preservesExpectedValue = expectedHits(sustainCandidate.profile, side.combatModifier) >= expectedHits(destroyCandidate.profile, side.combatModifier)
-        if (preservesExpectedValue || sustainCandidate.profile.preservePriority >= destroyCandidate.profile.preservePriority) {
-          decisions.push(sustainCandidate.id)
-          sustainCandidate.damaged = true
-          continue
-        }
+      if (damaged) {
+        decisions.push(damaged.id)
+        side.units = side.units.filter((unit) => unit.id !== damaged.id)
+        continue
       }
 
-      if (destroyCandidate) {
-        decisions.push(destroyCandidate.id)
-        side.units = side.units.filter((unit) => unit.id !== destroyCandidate.id)
+      if (screen) {
+        decisions.push(screen.id)
+        side.units = side.units.filter((unit) => unit.id !== screen.id)
+        continue
+      }
+
+      if (sustainCandidate && preservesExpectedValue(sustainCandidate, cheapest, side)) {
+        decisions.push(sustainCandidate.id)
+        sustainCandidate.damaged = true
+        continue
+      }
+
+      if (cheapest) {
+        decisions.push(cheapest.id)
+        side.units = side.units.filter((unit) => unit.id !== cheapest.id)
       }
     }
 
@@ -363,6 +382,11 @@ function sideFromInput(input: CombatSideInput, label: 'attacker' | 'defender', m
       units.push(cloneProfileUnit(profile, index < damaged, id))
       id += 1
     }
+  }
+
+  for (const assumption of input.assumptions ?? []) {
+    applied.add(`assumption: ${assumption}`)
+    warnings.push(`Assumption: ${assumption}`)
   }
 
   return {
